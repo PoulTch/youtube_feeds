@@ -8,23 +8,18 @@ class FetchChannelVideosJob < ApplicationJob
     # 1. Робот скачивает новые видео из RSS
     channel.fetch_videos
 
-    # 2. АВТОПИЛОТ РЕАЛЬНЫХ ДАТ И ВРЕМЕНИ ЧЕРЕЗ GOOGLE API v3 (ИСПРАВЛЕННЫЙ)
+    # 2. АВТОПИЛОТ РЕАЛЬНЫХ ДАТ И ВРЕМЕНИ ЧЕРЕЗ GOOGLE API v3
     api_key = Rails.application.config.youtube_api_key
+    
     # === УМНЫЙ АВТОПИЛОТ С ОПТИМИЗАЦИЕЙ КВОТ GOOGLE ===
-    # 1. Срочно собираем ролики без статистики (duration или views равны nil)
     blank_videos = channel.videos.where(duration_seconds: nil).or(channel.videos.where(views_count: nil))
-
-    # 2. Собираем ГОРЯЧИЕ НОВИНКИ (вышли в последние 3 дня), которые не обновлялись более 3 часов
     hot_news = channel.videos.where("published_at > ?", 3.days.ago).where("updated_at < ?", 3.hours.ago)
-
-    # 3. Собираем СТАРЫЙ АРХИВ, который не обновлялся больше 24 часов (берем понемногу, чтобы не тратить квоту)
     old_archive = channel.videos.where("published_at <= ?", 3.days.ago).where("updated_at < ?", 24.hours.ago).limit(100)
 
     # Объединяем всё в один фиксированный массив для обработки
     videos_to_update = (blank_videos.to_a + hot_news.to_a + old_archive.to_a).uniq.first(500)
 
     if api_key.present? && videos_to_update.any?
-      # .each_slice(50) берет по 50 видео за раз и крутит внутренний цикл
       videos_to_update.each_slice(50) do |batch|
         video_ids = batch.map(&:youtube_video_id).join(",")
         url = "https://www.googleapis.com/youtube/v3/videos?part=contentDetails,liveStreamingDetails,snippet,statistics&id=#{video_ids}&key=#{api_key}"
@@ -59,6 +54,10 @@ class FetchChannelVideosJob < ApplicationJob
                   end
                 end
 
+                # ИСПРАВЛЕНИЕ: Находим видео в локальной базе ДО проверки админ-флага!
+                video = channel.videos.find_by(youtube_video_id: v_id)
+                next unless video # если вдруг видео удалено, пропускаем итерацию
+
                 # 2. ЖЕЛЕЗОБЕТОННОЕ ОПРЕДЕЛЕНИЕ ТИПА КОНТЕНТА С АДМИН-ФЛАГОМ
                 description_text = snippet ? snippet["description"].to_s.downcase : ""
 
@@ -73,19 +72,16 @@ class FetchChannelVideosJob < ApplicationJob
                   detected_type = "video"
                 end
 
-                # 3. ЗАПИСЬ ДАННЫХ В ЛОКАЛЬНУЮ БАЗУ
-                video = channel.videos.find_by(youtube_video_id: v_id)
-                if video
-                  updates = {}
-                  updates[:duration_seconds] = seconds if seconds > 0
-                  updates[:published_at] = Time.parse(real_date_str) if real_date_str.present?
-                  updates[:views_count] = views if views > 0
-                  updates[:likes_count] = likes if likes > 0
-                  updates[:video_type] = detected_type
+                # 3. ЗАПИСЬ ОБНОВЛЕННЫХ ДАННЫХ В БАЗУ
+                updates = {}
+                updates[:duration_seconds] = seconds if seconds > 0
+                updates[:published_at] = Time.parse(real_date_str) if real_date_str.present?
+                updates[:views_count] = views if views > 0
+                updates[:likes_count] = likes if likes > 0
+                updates[:video_type] = detected_type
 
-                  video.update_columns(updates) if updates.any?
-                  Rails.logger.info "--> [API АВТОПИЛОТ] Синхронизированы данные и ТИП КОНТЕНТА (#{detected_type}) для: #{v_id}"
-                end
+                video.update_columns(updates) if updates.any?
+                Rails.logger.info "--> [API АВТОПИЛОТ] Синхронизированы данные и ТИП КОНТЕНТА (#{detected_type}) для: #{v_id}"
               end
             end
           end
