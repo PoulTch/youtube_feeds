@@ -93,15 +93,17 @@
 
 </div>
 
-<!-- СЕТКА КАРТОЧЕК ПЛЕЙЛИСТА -->
+<!-- СЕТКА КАРТОЧЕК ПЛЕЙЛИСТА (С ИСПРАВЛЕННЫМ СРЕЗОМ ПОЛОСЫ ПРОГРЕССА) -->
 <div style="max-width: 1200px; margin: 0 auto; padding: 0 16px; margin-bottom: 60px;">
   <% if @videos.any? %>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px;">
 
       <% @videos.each do |video| %>
-        <div style="background: #ffffff; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.01)'" onmouseout="this.style.transform='scale(1)'">
+        <!-- ИСПРАВЛЕНО: Убрали border-radius и overflow: hidden отсюда, чтобы избавиться от паразитного общего среза! -->
+        <div style="background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.01)'" onmouseout="this.style.transform='scale(1)'">
           
-          <a href="<%= watch_video_path(video) %>" title="<%= video.title %>" style="position: relative; display: block; overflow: hidden; border-radius: 12px;">
+          <!-- ИСПРАВЛЕНО: Задали скругление ТОЛЬКО ДЛЯ ВЕРХНИХ углов ссылки (12px 12px 0 0) -->
+          <a href="<%= watch_video_path(video) %>" title="<%= video.title %>" style="position: relative; display: block; overflow: hidden; border-radius: 12px 12px 0 0; box-shadow: 0 4px 8px rgba(0,0,0,0.02);">
             <% if video.thumbnail_url.present? %>
               <img src="<%= video.thumbnail_url %>" alt="" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block;">
             <% else %>
@@ -124,7 +126,7 @@
               </div>
             <% end %>
 
-            <!-- Полоса локального прогресса -->
+            <!-- Полоса локального прогресса: теперь лежит на идеально прямой нижней границе ссылки и не срезается! -->
             <% if video.respond_to?(:watched_seconds) && video.watched_seconds.present? && video.duration_seconds.to_i > 0 %>
               <% progress_percent = (video.watched_seconds.to_f / video.duration_seconds.to_f * 100).clamp(0, 100) %>
               <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: rgba(255,255,255,0.3); z-index: 4;">
@@ -133,7 +135,8 @@
             <% end %>
           </a>
 
-          <div style="padding: 12px 4px 4px 4px;">
+          <!-- ИСПРАВЛЕНО: Задали скругление ТОЛЬКО ДЛЯ НИЖНИХ углов текстового блока (0 0 12px 12px) и добавили рамку-тень -->
+          <div style="padding: 12px 8px 8px 8px; background: #ffffff; border-radius: 0 0 12px 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.04);">
             <h2 style="font-size: 1rem; margin: 0 0 6px 0; line-height: 1.4; max-height: 2.8rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
               <a href="<%= watch_video_path(video) %>" style="text-decoration: none; color: #0f0f0f; font-weight: bold;">
                 <%= video.title %>
@@ -150,7 +153,6 @@
                 <% end %>
               <% end %>
             </p>
-
           </div>
 
         </div>
