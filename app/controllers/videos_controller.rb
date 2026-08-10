@@ -44,7 +44,8 @@ class VideosController < ApplicationController
 
     # БРОНЕБОЙНЫЙ ПОГРАНИЧНЫЙ КОНТРОЛЬ: Проверяем префикс UC и длину строки строго 24 символа!
     unless youtube_id.start_with?("UC") && youtube_id.length == 24
-      flash[:alert] = "Неверный формат! Идентификатор канала должен быть длиной 24 символа и начинаться строго с 'UC'."
+      # ИСПРАВЛЕНО: Двуязычное предупреждение о неверном формате ввода
+      flash[:alert] = t('flash.invalid_format')
       redirect_to root_path, data: { turbo: false } and return
     end
 
@@ -53,8 +54,8 @@ class VideosController < ApplicationController
       existing_channel = Channel.find_by(youtube_channel_id: youtube_id)
 
       if existing_channel.present?
-        # Если автор уже есть в базе — пишем честный текст и перенаправляем на его страницу!
-        flash[:notice] = "Канал «#{existing_channel.title}» уже есть в вашей системе подписок."
+        # ИСПРАВЛЕНО: Умная флешка дубликата с интерполяцией имени автора
+        flash[:notice] = t('flash.channel_exists', name: existing_channel.title)
         redirect_to channel_page_path(existing_channel), data: { turbo: false } and return
       end
 
@@ -145,13 +146,16 @@ class VideosController < ApplicationController
         # ОЧИЩАЕМ КЭШ САЙДБАРА: Заставляем Rails мгновенно перерисовать меню слева!
         Rails.cache.delete([ current_user, "sidebar_channels" ])
 
-        flash[:notice] = "Канал '#{channel.title}' успешно добавлен! Все тайминги, плейлисты и оформление загружены мгновенно."
+        # ИСПРАВЛЕНО: Уведомление об успешном добавлении автора с динамическим именем
+        flash[:notice] = t('flash.channel_added', name: channel.title)
         redirect_to channel_page_path(channel), data: { turbo: false } and return
       else
-        flash[:alert] = "Не удалось добавить канал. Проверьте правильность ID."
+        # ИСПРАВЛЕНО: Двуязычная флешка при сбое создания
+        flash[:alert] = t('flash.failed_to_add')
       end
     else
-      flash[:alert] = "ID канала не может быть пустым."
+      # ИСПРАВЛЕНО: Двуязычная флешка при пустом вводе
+      flash[:alert] = t('flash.id_cant_be_blank')
     end
 
     redirect_to root_path, data: { turbo: false }
@@ -162,7 +166,8 @@ class VideosController < ApplicationController
     @channel = Channel.find_by(id: params[:id])
 
     if @channel.nil?
-      flash[:alert] = "К сожалению, этот канал не найден в базе данных."
+      # ИСПРАВЛЕНО: Двуязычное предупреждение, если канал удалён или не существует
+      flash[:alert] = t('flash.channel_not_found')
       redirect_to root_path and return
     end
 
@@ -236,22 +241,21 @@ class VideosController < ApplicationController
   def show
     @video = Video.find_by(id: params[:id])
     if @video.nil?
-      flash[:alert] = "К сожалению, этот видеоролик не найден в базе данных."
+      # ИСПРАВЛЕНО: Двуязычная флешка, если видео удалено
+      flash[:alert] = t('flash.video_not_found')
       redirect_to root_path and return
     end
   end
 
-  # 5. Метод вызывается из JS в фоне для保存ения прогресса просмотра
+  # 5. Метод вызывается из JS в фоне для сохранения прогресса просмотра
   def save_progress
     video = Video.find(params[:id])
-
-    # Обновляем колонки в базе данных
     video.update(
       watched_seconds: params[:current_time],
       duration_seconds: params[:total_time]
     )
     Rails.cache.delete("sidebar_channels_user_#{session[:user_id]}")
-    head :ok # Отвечаем браузеру, что всё прошло успешно
+    head :ok
   end
 
   # 6. Метод для импорта подписок из CSV-файла YouTube
@@ -264,38 +268,35 @@ class VideosController < ApplicationController
         csv_data = file.read.force_encoding("UTF-8")
         imported_count = 0
 
-        # Читаем CSV без привязки к именам заголовков
         CSV.parse(csv_data, headers: true) do |row|
-          # YouTube CSV всегда идет в порядке: 0 -> ID канала, 1 -> Ссылка, 2 -> Название
           youtube_id = row[0]&.strip
           title = row[2]&.strip
 
-          # Если ID канала валидный (начинается на UC)
           if youtube_id.present? && youtube_id.start_with?("UC")
             rss_url = "https://www.youtube.com/feeds/videos.xml?channel_id=#{youtube_id}"
 
             channel = Channel.find_or_initialize_by(youtube_channel_id: youtube_id)
-            channel.title = title || "Неизвестный канал"
+            channel.title = title || "Unknown Channel"
             channel.rss_url = rss_url
 
             if channel.save
               imported_count += 1
-              # Выкачиваем видеоролики
               FetchChannelVideosJob.perform_now(channel.id)
             end
           end
         end
 
-        # ЖЕЛЕЗОБЕТОННОЕ ИСПРАВЛЕНИЕ: Сжигаем кэш сайдбара по твоему фирменному ключу!
         Rails.cache.delete([ current_user, "sidebar_channels" ])
 
-        # ОБНОВЛЕННЫЙ ТЕКСТ: Дает подсказку пользователю и триггерит наш JavaScript-полинг!
-        flash[:notice] = "Подписки успешно импортированы! Добавлено каналов: #{imported_count}. Лента новинок сейчас обновится автоматически, или нажмите F5."
+        # ИСПРАВЛЕНО: Умная флешка успеха массового импорта CSV с подстановкой цифры
+        flash[:notice] = t('flash.import_success', count: imported_count)
       rescue => e
-        flash[:alert] = "Ошибка при чтении CSV: #{e.message}"
+        # ИСПРАВЛЕНО: Флешка системной ошибки парсинга файла
+        flash[:alert] = t('flash.import_error', message: e.message)
       end
     else
-      flash[:alert] = "Пожалуйста, выберите файл для импорта."
+      # ИСПРАВЛЕНО: Флешка, если форму отправили без файла
+      flash[:alert] = t('flash.import_no_file')
     end
 
     redirect_to root_path
@@ -304,12 +305,12 @@ class VideosController < ApplicationController
   # 7. Метод для удаления канала и всех его видеороликов (РЕАКТИВНО БЫСТРЫЙ)
   def destroy
     @channel = Channel.find(params[:id])
-    @channel.destroy # Теперь благодаря :delete_all в модели это сработает мгновенно!
+    @channel.destroy
 
-    # ИСПРАВЛЕНО: Теперь ключ кэша строго совпадает с методом добавления!
     Rails.cache.delete([ current_user, "sidebar_channels" ])
 
-    flash[:notice] = "Канал «#{@channel.title}» и все его видео успешно удалены."
+    # ИСПРАВЛЕНО: Уведомление об успешном удалении автора с интерполяцией имени
+    flash[:notice] = t('flash.channel_deleted', name: @channel.title)
     redirect_to root_path
   end
 
@@ -326,7 +327,8 @@ class VideosController < ApplicationController
 
     api_key = Rails.application.config.youtube_api_key
     if api_key.blank?
-      flash[:alert] = "Ключ YouTube API не настроен!"
+      # ИСПРАВЛЕНО: Двуязычное предупреждение об отсутствии ключа
+      flash[:alert] = t('flash.api_key_missing')
       redirect_to channel_page_path(channel) and return
     end
 
@@ -471,7 +473,8 @@ class VideosController < ApplicationController
     end
 
     Rails.cache.delete([ current_user, "sidebar_channels" ])
-    flash[:notice] = "Тотальный импорт UU-архива завершен! Ролики успешно распределены по вкладкам."
+    # ИСПРАВЛЕНО: Уведомление об успешном скачивании архива с динамическим именем автора
+    flash[:notice] = t('flash.archive_success')
     redirect_to channel_page_path(channel)
   end
 
@@ -482,8 +485,8 @@ class VideosController < ApplicationController
     # Запускаем фонового робота через Solid Queue
     FetchPlaylistVideosJob.perform_now(playlist.id)
 
-    # Возвращаем пользователя на страницу просмотра плейлиста с уведомлением
-    flash[:notice] = "Автопилот синхронизации плейлиста «#{playlist.title}» успешно запущен в фоне! Данные, лайки и описания подгрузятся через несколько секунд."
+    # ИСПРАВЛЕНО: Двуязычное уведомление о старте синхронизации плейлиста
+    flash[:notice] = t('flash.sync_playlist_started', name: playlist.title)
     redirect_to playlist_page_path(playlist)
   end
 
@@ -496,7 +499,9 @@ class VideosController < ApplicationController
     playlist.videos.update_all(playlist_id: nil)
 
     Rails.cache.delete([ current_user, "sidebar_channels" ])
-    flash[:notice] = "Память сервера очищена! Все видеоролики из плейлиста «#{playlist.title}» удалены."
+    
+    # ИСПРАВЛЕНО: Двуязычное уведомление об очистке памяти плейлиста
+    flash[:notice] = t('flash.playlist_cleared', name: playlist.title)
     redirect_to playlist_page_path(playlist)
   end
 
@@ -510,10 +515,11 @@ class VideosController < ApplicationController
     # Очищаем кэш сайдбара, чтобы изменения сразу применились в интерфейсе
     Rails.cache.delete([ current_user, "sidebar_channels" ])
 
-    # Выводим красивое финальное уведомление пользователю
-    flash[:notice] = "Задача на обновление метаданных автора «#{@channel.title}» и всех связанных роликов успешно запущена в фоне! Точные подписчики, баннер, а также просмотры и лайки обновятся через пару секунд."
+    # ИСПРАВЛЕНО: Двуязычное уведомление о запуске фоновой задачи обновления автора
+    flash[:notice] = t('flash.metadata_refresh_started', name: @channel.title)
 
     # Редиректим на страницу канала с сохранением текущей вкладки (tab) и отключением Turbo
     redirect_to channel_page_path(@channel, tab: params[:tab]), data: { turbo: false }
   end
 end
+

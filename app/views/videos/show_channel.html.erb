@@ -20,18 +20,24 @@
     <div style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center;">
       <h1 class="channel-main-title" style="margin: 0 0 6px 0; font-size: 1.6rem; font-weight: bold; color: #0f0f0f; line-height: 1.2;"><%= @channel.title %></h1>
       
-      <!-- СТАТИСТИКА В ОДИН РЯД В СТИЛЕ YOUTUBE (С ПОВЫШЕННОЙ ТОЧНОСТЬЮ ДО 1.3 МЛН) -->
+      <!-- СТАТИСТИКА В ОДИН РЯД В СТИЛЕ YOUTUBE (С АВТОМАТИЧЕСКОЙ СМЕНОЙ СИСТЕМЫ ИСЧИСЛЕНИЯ RU/EN) -->
       <p style="margin: 0; color: #606060; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 6px; white-space: nowrap; flex-wrap: wrap;">
         <% if @channel.subscriber_count.present? && @channel.subscriber_count > 0 %>
-          <span><%= number_to_human(@channel.subscriber_count, precision: 3, locale: :ru).gsub('тыс.', 'тыс. подписчиков').gsub('млн', 'млн подписчиков') %></span>
+          <span>
+            <%= number_to_human(@channel.subscriber_count, precision: 3, locale: I18n.locale) %> 
+            <%= t('channel_page.subscribers_count') %>
+          </span>
           <span style="color: #909090; font-weight: normal; margin: 0 2px;">•</span>
         <% end %>
-        <span style="color: #606060;">Всего видео в базе: <strong style="color: #0f0f0f; font-weight: 600;"><%= @channel.videos.count %></strong></span>
+        
+        <span style="color: #606060;">
+          <%= t('channel_page.total_videos') %> 
+          <strong style="color: #0f0f0f; font-weight: 600;"><%= @channel.videos.count %></strong>
+        </span>
       </p>
     </div>
   </div>
 
-  
   <!-- Панель управления в шапке канала (ПОЛНАЯ АДАПТАЦИЯ И СИНХРОН КНОПОК) -->
   <div style="display: flex; gap: 12px; align-items: center; margin-top: 20px; flex-wrap: wrap;">
     
@@ -44,7 +50,7 @@
                   onmouseover: "this.style.background='#f2f2f2'; this.style.transform='scale(1.02)'",
                   onmouseout: "this.style.background='#ffffff'; this.style.transform='scale(1)'",
                   onmousedown: "this.style.transform='scale(0.98)'" do %>
-      Обновить статистику канала
+      <%= t('channel_page.refresh_metadata') %>
     <% end %>
 
     <!-- 2. КНОПКА ЗАПУСКА АРХИВА (УМНАЯ ГИБРИДНАЯ КАРТА ЗАГРУЗКИ) -->
@@ -54,12 +60,12 @@
                     method: :post, 
                     local: true,
                     data: { turbo: false },
-                    form: { onsubmit: "return confirm('Полный архив этого канала уже сохранен локально. Вы действительно хотите запустить повторную глубокую перепроверку всех роликов через официальный YouTube API?');" },
+                    form: { onsubmit: "return confirm('#{t('channel_page.recheck_confirm')}');" },
                     style: "background: #f2f2f2; color: #0f0f0f; border: 1px solid #ccc; padding: 12px 24px; border-radius: 24px; font-weight: bold; cursor: pointer; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 8px; transition: background 0.2s, transform 0.1s;",
                     onmouseover: "this.style.background='#e6e6e6'; this.style.transform='scale(1.02)'",
                     onmouseout: "this.style.background='#f2f2f2'; this.style.transform='scale(1)'",
                     onmousedown: "this.style.transform='scale(0.98)'" do %>
-        Перепроверить весь архив через YouTube API
+        <%= t('channel_page.recheck_archive') %>
       <% end %>
     <% else %>
       <!-- If the channel is fresh and only has 15 basic RSS feeds, display the black rocket action button -->
@@ -67,34 +73,35 @@
                     method: :post, 
                     local: true,
                     data: { turbo: false },
-                    form: { onsubmit: "return confirm('Вы уверены, что хотите запустить глубокое сканирование полного архива канала? Это скачает все видео, трансляции и шортсы автора через официальный YouTube API.');" },
+                    form: { onsubmit: "return confirm('#{t('channel_page.download_confirm')}');" },
                     style: "background: #0f0f0f; color: #ffffff; border: none; padding: 12px 24px; border-radius: 24px; font-weight: bold; cursor: pointer; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: background 0.2s, transform 0.1s;",
                     onmouseover: "this.style.background='#333333'; this.style.transform='scale(1.02)'",
                     onmouseout: "this.style.background='#0f0f0f'; this.style.transform='scale(1)'",
                     onmousedown: "this.style.transform='scale(0.98)'" do %>
-        Загрузить весь архив видео через YouTube API
+        <%= t('channel_page.download_archive') %>
       <% end %>
     <% end %>
 
   </div>
+
 </header>
 
 <!-- СТИЛЬНЫЙ ВЕРХНИЙ ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК С КНОПКОЙ ОТПИСКИ СПРАВА (ПОЛНАЯ МОБИЛЬНАЯ АДАПТАЦИЯ) -->
 <div class="channel-navigation-bar" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e8e8e8; padding-bottom: 12px; margin-bottom: 25px; flex-wrap: wrap; gap: 16px;">
   
-  <!-- Вкладки (Видео, Shorts, Трансляции и Плейлисты) — теперь адаптивно скроллятся на мобилках -->
+  <!-- Вкладки (Видео, Shorts, Трасляции и Плейлисты) — теперь адаптивно скроллятся на мобилках -->
   <div class="channel-tabs-list" style="display: flex; gap: 20px; overflow-x: auto; white-space: nowrap; max-width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 4px;">
     <a href="<%= channel_page_path(@channel, tab: 'video') %>" style="text-decoration: none; font-size: 1.1rem; font-weight: bold; color: <%= @current_tab == 'video' ? '#0f0f0f' : '#606060' %>; border-bottom: <%= @current_tab == 'video' ? '3px solid #0f0f0f' : '3px solid transparent' %>; padding-bottom: 8px; transition: color 0.2s;">
-      Видео
+      <%= t('tabs.video') %>
     </a>
     <a href="<%= channel_page_path(@channel, tab: 'shorts') %>" style="text-decoration: none; font-size: 1.1rem; font-weight: bold; color: <%= @current_tab == 'shorts' ? '#0f0f0f' : '#606060' %>; border-bottom: <%= @current_tab == 'shorts' ? '3px solid #0f0f0f' : '3px solid transparent' %>; padding-bottom: 8px; transition: color 0.2s;">
-      Shorts
+      <%= t('tabs.shorts') %>
     </a>
     <a href="<%= channel_page_path(@channel, tab: 'stream') %>" style="text-decoration: none; font-size: 1.1rem; font-weight: bold; color: <%= @current_tab == 'stream' ? '#0f0f0f' : '#606060' %>; border-bottom: <%= @current_tab == 'stream' ? '3px solid #0f0f0f' : '3px solid transparent' %>; padding-bottom: 8px; transition: color 0.2s;">
-      Трансляции
+      <%= t('tabs.stream') %>
     </a>
     <a href="<%= channel_page_path(@channel, tab: 'playlists') %>" style="text-decoration: none; font-size: 1.1rem; font-weight: bold; color: <%= @current_tab == 'playlists' ? '#0f0f0f' : '#606060' %>; border-bottom: <%= @current_tab == 'playlists' ? '3px solid #0f0f0f' : '3px solid transparent' %>; padding-bottom: 8px; transition: color 0.2s;">
-      Плейлисты
+      <%= t('tabs.playlists') %>
     </a>
   </div>
 
@@ -104,26 +111,26 @@
                   method: :delete, 
                   local: true,
                   data: { turbo: false },
-                  onclick: "return confirm('Вы уверены, что хотите отписаться от канала «#{@channel.title}»? Все его видеоролики будут безвозвратно удалены из системы.');",
+                  form: { onsubmit: "return confirm('#{t('channel_page.unsubscribe_confirm', name: @channel.title)}');" },
                   class: "channel-unsubscribe-btn",
                   onmouseover: "this.style.background='#cc0000'; this.style.color='#ffffff'",
                   onmouseout: "this.style.background='#f2f2f2'; this.style.color='#0f0f0f'" do %>
-      <svg xmlns="http://w3.org" viewBox="0 0 16 16" fill="currentColor" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
-      Отписаться
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
+      <%= t('channel_page.unsubscribe') %>
     <% end %>
   </div>
 </div>
 
 <!-- БЛОК ПЕРЕКЛЮЧЕНИЯ ХРОНОЛОГИИ (ВКЛЮЧЕН ДЛЯ ВСЕХ ВИДЕО-ВКЛАДОК, МИНИМАЛИЗМ БЕЗ ЭМОДЗИ) -->
 <% if @current_tab != 'playlists' %>
-  <div class="channel-sorting-bar">
+  <div class="channel-sorting-bar" style="margin-bottom: 20px; display: flex; gap: 8px;">
     <a href="<%= channel_page_path(@channel, tab: @current_tab, sort: 'desc') %>" 
        style="text-decoration: none; padding: 6px 14px; border-radius: 8px; font-size: 0.9rem; font-weight: bold; transition: background 0.2s, color 0.2s;
               background: <%= @current_sort == 'desc' ? '#0f0f0f' : '#f2f2f2' %>; 
               color: <%= @current_sort == 'desc' ? '#ffffff' : '#0f0f0f' %>;"
        onmouseover="if('<%= @current_sort %>' !== 'desc') this.style.background='#e6e6e6'"
        onmouseout="if('<%= @current_sort %>' !== 'desc') this.style.background='#f2f2f2'">
-      Сначала новые
+      <%= t('channel_page.sort_latest') %>
     </a>
     <a href="<%= channel_page_path(@channel, tab: @current_tab, sort: 'asc') %>" 
        style="text-decoration: none; padding: 6px 14px; border-radius: 8px; font-size: 0.9rem; font-weight: bold; transition: background 0.2s, color 0.2s;
@@ -131,7 +138,7 @@
               color: <%= @current_sort == 'asc' ? '#ffffff' : '#0f0f0f' %>;"
        onmouseover="if('<%= @current_sort %>' !== 'asc') this.style.background='#e6e6e6'"
        onmouseout="if('<%= @current_sort %>' !== 'asc') this.style.background='#f2f2f2'">
-      Сначала старые
+      <%= t('channel_page.sort_oldest') %>
     </a>
   </div>
 <% end %>
@@ -151,20 +158,23 @@
               <% if playlist.thumbnail_url.present? %>
                 <img src="<%= playlist.thumbnail_url %>" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block;">
               <% else %>
-                <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #888;">Нет видео</div>
+                <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #888;">
+                  <%= t('playlists.no_videos') %>
+                </div>
               <% end %>
               
-              <!-- Накладываемая правая плашка количества видео (ИСПРАВЛЕНО: берем данные напрямую из поля схемы!) -->
+              <!-- Накладываемая правая плашка количества видео -->
               <div style="position: absolute; top: 0; right: 0; bottom: 0; width: 35%; background: rgba(0, 0, 0, 0.8); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ffffff; z-index: 5;">
                 <span style="font-weight: bold; font-size: 1.2rem;"><%= playlist.video_count.to_i %></span>
-                <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;">видео</span>
+                <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;">
+                  <%= t('playlists.videos_count_label') %>
+                </span>
               </div>
             </a>
 
             <!-- ИНФОРМАЦИЯ О ПЛЕЙЛИСТЕ -->
             <div style="padding: 14px 12px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between;">
               <h3 style="margin: 0 0 6px 0; font-size: 0.95rem; font-weight: bold; line-height: 1.4; color: #0f0f0f; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                <!-- УСТАНОВЛЕН ТОЧНЫЙ РОУТ ЗДЕСЬ -->
                 <a href="<%= playlist_page_path(playlist) %>" style="text-decoration: none; color: #0f0f0f;"><%= playlist.title %></a>
               </h3>
 
@@ -174,20 +184,19 @@
                 
                 <% if last_video && last_video.published_at.present? %>
                   <!-- СЦЕНАРИЙ 1: Плейлист уже рабочий — выводим дату самого свежего видео -->
-                  Обновлен: <%= last_video.published_at.strftime("%d.%m.%Y") %>
+                  <%= t('playlists.updated') %> <%= last_video.published_at.strftime("%d.%m.%Y") %>
                 <% else %>
                   <!-- СЦЕНАРИЙ 2: Плейлист пустой — зовём зайти внутрь и активировать его! -->
                   <%= link_to playlist_page_path(playlist), 
                               data: { turbo: false },
                               style: "color: #065fd4; text-decoration: none; font-weight: bold;" do %>
-                    Открыть и загрузить плейлист
+                    <%= t('playlists.open_and_load') %>
                   <% end %>
                 <% end %>
               </p>
             </div>
 
           </div>
-
         <% end %>
       </div>
 
@@ -199,11 +208,14 @@
       <% end %>
 
     <% else %>
-      <!-- Заглушка, если плейлистов нет -->
+      <!-- Заглушка, если плейлистов нет (С ПОДДЕРЖКОЙ RU/EN) -->
       <div style="text-align: center; padding: 50px 20px; color: #606060; background: #ffffff; border-radius: 12px; border: 1px dashed #ccc;">
-        <h3 style="margin: 0; font-weight: bold; color: #0f0f0f; font-size: 1.1rem;">Плейлисты на этом канале не найдены</h3>
+        <h3 style="margin: 0; font-weight: bold; color: #0f0f0f; font-size: 1.1rem;">
+          <%= t('playlists.empty_state') %>
+        </h3>
       </div>
     <% end %>
+
   <% else %>
 
     <!-- ДОБАВЛЯЕМ УМНЫЕ АДАПТИВНЫЕ СТИЛИ ДЛЯ ВНУТРЕННЕЙ СЕТКИ КАНАЛА -->
@@ -237,7 +249,9 @@
               <% if video.thumbnail_url.present? %>
                 <img src="<%= video.thumbnail_url %>" alt="<%= video.title %>" style="width: 100%; aspect-ratio: <%= @current_tab == 'shorts' ? '9/16' : '16/9' %>; object-fit: cover; display: block;">
               <% else %>
-                <div style="width: 100%; aspect-ratio: <%= @current_tab == 'shorts' ? '9/16' : '16/9' %>; background: #e0e0e0; display: flex; align-items: center; justify-content: center; color: #888; font-size: 0.9rem; border-radius: 12px 12px 0 0;">Нет превью</div>
+                <div style="width: 100%; aspect-ratio: <%= @current_tab == 'shorts' ? '9/16' : '16/9' %>; background: #e0e0e0; display: flex; align-items: center; justify-content: center; color: #888; font-size: 0.9rem; border-radius: 12px 12px 0 0;">
+                  <%= t('video_grid.no_preview') %>
+                </div>
               <% end %>
               
               <!-- УМНАЯ ПЛАШКА ВРЕМЕНИ И АНОНСОВ ДЛЯ КАНАЛА -->
@@ -245,7 +259,9 @@
               <% is_upcoming_announcement = (video.respond_to?(:video_type) && video.video_type == 'stream' && (video.duration_seconds.to_i == 0 || video.views_count.nil?) && is_fresh_announcement) || (video.published_at.present? && video.published_at.to_time > Time.now) %>
               
               <% if is_upcoming_announcement %>
-                <div style="position: absolute; bottom: 8px; right: 8px; background: #cc0000; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; z-index: 15; letter-spacing: 0.5px;">СКОРО</div>
+                <div style="position: absolute; bottom: 8px; right: 8px; background: #cc0000; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; z-index: 15; letter-spacing: 0.5px;">
+                  <%= t('video_grid.upcoming_badge') %>
+                </div>
               <% elsif @current_tab != 'shorts' && video.respond_to?(:duration_seconds) && video.duration_seconds.present? && video.duration_seconds > 0 %>
                 <div style="position: absolute; bottom: 8px; right: 8px; background: rgba(0, 0, 0, 0.8); color: #fff; padding: 3px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; font-family: monospace; z-index: 15;">
                   <%= Time.at(video.duration_seconds).utc.strftime(video.duration_seconds >= 3600 ? "%H:%M:%S" : "%M:%S") %>
@@ -255,14 +271,14 @@
               <!-- Монолитная красная полоса прогресса под JS-трекер -->
               <div data-local-progress="<%= video.youtube_video_id %>" style="width: 0%; height: 4px; background: #ff0000; position: relative; margin-top: -4px; z-index: 10; display: block; transition: width 0.3s;"></div>
 
-              <!-- МОБИЛЬНОЕ НАЛОЖЕНИЕ ДЛЯ ШОРТСОВ КАНАЛА (Видно только на мобилках!) -->
+              <!-- МОБИЛЬНОЕ НАЛОЖЕНИЕ ДЛЯ ШОРТСОВ КАНАЛА -->
               <% if @current_tab == 'shorts' %>
                 <div class="channel-shorts-mobile-overlay" style="position: absolute; bottom: 4px; left: 0; right: 0; padding: 10px 8px; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0) 100%); pointer-events: none; z-index: 12;">
                 </div>
               <% end %>
             </a>
 
-            <!-- ДЕСКТОПНАЯ ИНФОРМАЦИЯ КАНАЛА (На мобилках для Shorts скрывается) -->
+            <!-- ДЕСКТОПНАЯ ИНФОРМАЦИЯ КАНАЛА -->
             <div class="<%= @current_tab == 'shorts' ? 'channel-shorts-desktop-info' : '' %>" style="padding: 12px; display: flex; flex-direction: column; justify-content: space-between; flex-grow: 1; z-index: 5;">
               <div>
                 <h2 style="font-size: 0.95rem; margin: 0 0 6px 0; line-height: 1.4; max-height: 2.8rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-weight: 600;">
@@ -279,10 +295,13 @@
               <!-- ВНЕДРЕНО СЛОВО «ОПУБЛИКОВАНО:» ДЛЯ ВСЕХ ВКЛАДОК КАНАЛА -->
               <p style="margin: 6px 0 0 0; font-size: 0.75rem; color: #909090; font-weight: 500;">
                 <% if video.published_at.present? %>
+                  <%= t('video_grid.published_label') %>
                   <% if is_upcoming_announcement %>
-                    Опубликовано: Скоро (Анонс)
+                    <%= t('video_grid.upcoming_announcement') %>
                   <% else %>
-                    Опубликовано: <strong style="color: #606060; font-weight: 600;"><%= video.published_at.strftime("%d.%m.%Y в %H:%M") %></strong>
+                    <strong style="color: #606060; font-weight: 600;">
+                      <%= video.published_at.strftime("%d.%m.%Y") %> <%= t('video_grid.at_time') %> <%= video.published_at.strftime("%H:%M") %>
+                    </strong>
                   <% end %>
                 <% end %>
               </p>
@@ -298,13 +317,13 @@
       </div>
 
     <% else %>
-      <!-- Динамическая заглушка, если на вкладке пусто -->
+      <!-- Динамическая заглушка, если на вкладке пусто (СВЕРХТОЧНЫЙ СИСТЕМНЫЙ ВЫВОД RU/EN) -->
       <div style="text-align: center; padding: 60px 20px; color: #606060; background: #ffffff; border-radius: 12px; border: 1px dashed #ccc; margin-top: 20px;">
         <h3 style="margin: 0 0 8px 0; font-weight: bold; color: #0f0f0f; font-size: 1.2rem;">
-          <%= @current_tab == 'shorts' ? 'Шортсы ещё не найдены' : (@current_tab == 'stream' ? 'Прямых трансляций пока нет' : 'В ленте этого канала пока пусто') %>
+          <%= t("empty_states.#{@current_tab}") %>
         </h3>
         <p style="margin: 0; font-size: 0.95rem; color: #606060;">
-          Нажмите чёрную кнопку «Загрузить весь архив» выше, чтобы наполнить эту вкладку!
+          <%= t('empty_states.hint') %>
         </p>
       </div>
     <% end %>

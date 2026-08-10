@@ -16,10 +16,11 @@ class SessionsController < ApplicationController
 
     if user && user.authenticate(params[:password])
       session[:user_id] = user.id
-      # Жёсткий редирект на главную со статусом see_other для пробоя Turbo-зависаний
-      redirect_to root_path, status: :see_other, notice: "Добро пожаловать!"
+      # ИСПРАВЛЕНО: Теперь сообщение "Добро пожаловать!" зависит от выбранного языка
+      redirect_to root_path, status: :see_other, notice: t('flash.welcome')
     else
-      flash.now[:alert] = "Неверный логин или пароль"
+      # ИСПРАВЛЕНО: Ошибка валидации логина/пароля теперь полностью двуязычная
+      flash.now[:alert] = t('flash.invalid_credentials')
       render :new, layout: false
     end
   end
@@ -27,7 +28,7 @@ class SessionsController < ApplicationController
   # 3. Выход из системы
   def destroy
     session[:user_id] = nil
-    # Жёсткий редирект на вход с полной очисткой кэша
-    redirect_to login_path, status: :see_other, notice: "Вы успешно вышли."
+    # ИСПРАВЛЕНО: Уведомление о выходе адаптировано под локали RU/EN
+    redirect_to login_path, status: :see_other, notice: t('flash.logged_out')
   end
 end

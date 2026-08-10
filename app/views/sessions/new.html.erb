@@ -1,23 +1,22 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Вход в MyChannels</title>
+  <title><%= t('login_page.meta_title') %></title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
 </head>
 <body style="margin: 0; padding: 0; font-family: sans-serif; background: #f9f9f9; display: flex; align-items: center; justify-content: center; height: 100vh;">
 
   <div style="background: #ffffff; padding: 40px; border-radius: 16px; box-shadow: 0 4px 25px rgba(0,0,0,0.05); width: 100%; max-width: 360px; text-align: center; border: 1px solid #e8e8e8;">
     
-    <!-- ЛОГОТИП СИСТЕМЫ (ИСПРАВЛЕННЫЙ HD-КАНОН YOUTUBE) -->
+    <!-- ЛОГОТИП СИСТЕМЫ (ИСПРАВЛЕННЫЙ HD-КАНОН YOUTUBE И XML СТАНДАРТ) -->
     <div style="font-size: 1.8rem; font-weight: bold; margin-bottom: 30px; display: flex; align-items: center; justify-content: center; gap: 10px;">
-      <!-- Наш идеальный симметричный SVG на холсте 24x24 без задираний и обрезаний! -->
-      <svg xmlns="http://w3.org/2000/svg" viewBox="0 0 24 24" fill="#000000" class="yt-svg-icon" style="width: 32px; height: 32px; flex-shrink: 0; display: block; overflow: visible;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000000" class="yt-svg-icon" style="width: 32px; height: 32px; flex-shrink: 0; display: block; overflow: visible;">
         <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
       </svg>
       <span style="color: #ff0000; line-height: 1; display: inline-block;">MyChannels</span>
     </div>
 
-    <!-- СООБЩЕНИЯ ОБ ОШИБКАХ -->
+    <!-- СООБЩЕНИЯ ОБ ОШИБКАХ (ФЛЕШ-АЛЕРТЫ АВТОРИЗАЦИИ) -->
     <% if flash[:alert] %>
       <div style="background: #fff5f5; color: #cc0000; padding: 12px; border-radius: 8px; font-size: 0.9rem; margin-bottom: 20px; font-weight: 500; border: 1px solid #ffcccc;">
         <%= flash[:alert] %>
@@ -27,21 +26,33 @@
     <!-- ФОРМА ВХОДА -->
     <%= form_with url: login_path, method: :post, local: true, data: { turbo: false } do |f| %>
       <div style="margin-bottom: 20px; text-align: left;">
-        <label style="display: block; font-size: 0.85rem; color: #606060; font-weight: bold; margin-bottom: 6px;">Имя пользователя</label>
+        <label style="display: block; font-size: 0.85rem; color: #606060; font-weight: bold; margin-bottom: 6px;">
+          <%= t('login_page.username_label') %>
+        </label>
         <%= f.text_field :username, required: true, style: "width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; box-sizing: border-box; outline: none; transition: border-color 0.2s;", onfocus: "this.style.borderColor='#ff0000'", onblur: "this.style.borderColor='#ccc'" %>
       </div>
 
       <div style="margin-bottom: 30px; text-align: left;">
-        <label style="display: block; font-size: 0.85rem; color: #606060; font-weight: bold; margin-bottom: 6px;">Пароль</label>
+        <label style="display: block; font-size: 0.85rem; color: #606060; font-weight: bold; margin-bottom: 6px;">
+          <%= t('login_page.password_label') %>
+        </label>
         <%= f.password_field :password, required: true, style: "width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; box-sizing: border-box; outline: none; transition: border-color 0.2s;", onfocus: "this.style.borderColor='#ff0000'", onblur: "this.style.borderColor='#ccc'" %>
       </div>
 
-      <%= f.submit "Войти в систему", style: "width: 100%; background: #0f0f0f; color: #ffffff; border: none; padding: 14px; border-radius: 24px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.2s, transform 0.1s; box-shadow: 0 4px 12px rgba(0,0,0,0.1);", onmouseover: "this.style.background='#333333'; this.style.transform='scale(1.01)'", onmouseout: "this.style.background='#0f0f0f'; this.style.transform='scale(1)'", onmousedown: "this.style.transform='scale(0.99)'" %>
+      <%= f.submit t('login_page.submit_btn'), style: "width: 100%; background: #0f0f0f; color: #ffffff; border: none; padding: 14px; border-radius: 24px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.2s, transform 0.1s; box-shadow: 0 4px 12px rgba(0,0,0,0.1);", onmouseover: "this.style.background='#333333'; this.style.transform='scale(1.01)'", onmouseout: "this.style.background='#0f0f0f'; this.style.transform='scale(1)'", onmousedown: "this.style.transform='scale(0.99)'" %>
     <% end %>
 
-    <p style="color: #606060; font-size: 0.8rem; margin-top: 30px; line-height: 1.4;">
-      Доступ к персональной ленте ограничен.<br>© MyChannels, 2026.
+    <p style="color: #606060; font-size: 0.8rem; margin-top: 25px; line-height: 1.4; margin-bottom: 20px;">
+      <%= raw t('login_page.restricted_hint').gsub('ограничен.', 'ограничен.<br>').gsub('restricted.', 'restricted.<br>') %>
+      © MyChannels, 2026.
     </p>
+
+    <!-- ВСТРОЕННЫЙ СЕЛЕКТОР ЯЗЫКОВ ДЛЯ ЭКРАНА ВХОДА -->
+    <div class="login-locale-switcher" style="display: flex; gap: 8px; justify-content: center; border-top: 1px solid #eee; padding-top: 15px; margin-top: 15px;">
+      <%= link_to "🇷🇺 RU", url_for(params.to_unsafe_h.merge(locale: :ru)), style: "text-decoration: none; font-size: 0.8rem; font-weight: #{I18n.locale == :ru ? 'bold' : 'normal'}; color: #{I18n.locale == :ru ? '#0f0f0f' : '#888'};" %>
+      <span style="color: #eee;">|</span>
+      <%= link_to "🇬🇧 EN", url_for(params.to_unsafe_h.merge(locale: :en)), style: "text-decoration: none; font-size: 0.8rem; font-weight: #{I18n.locale == :en ? 'bold' : 'normal'}; color: #{I18n.locale == :en ? '#0f0f0f' : '#888'};" %>
+    </div>
 
   </div>
 

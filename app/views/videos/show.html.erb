@@ -104,18 +104,23 @@
       <% if @video.description.present? %>
         <div class="video-description-box" onclick="toggleDescription(this)">
           <div class="video-stats-inline">
-            <%= number_to_human(@video.views_count, locale: :ru) if @video.views_count.to_i > 0 %> просмотров 
-            <% if @video.likes_count.to_i > 0 %>
-              <span>•</span> 👍 <%= number_to_human(@video.likes_count, locale: :ru) %> 
+            <% if @video.views_count.to_i > 0 %>
+              <%= number_to_human(@video.views_count, precision: 3, locale: I18n.locale) %> <%= t('watch_page.views_count_label') %>
             <% end %>
-            <span>•</span> 
-            <%= @video.published_at.strftime("%d.%m.%Y") if @video.published_at %>
+            
+            <% if @video.likes_count.to_i > 0 %>
+              <span>•</span> 👍 <%= number_to_human(@video.likes_count, precision: 3, locale: I18n.locale) %> 
+            <% end %>
+            
+            <% if @video.published_at %>
+              <span>•</span> <%= @video.published_at.strftime("%d.%m.%Y") %>
+            <% end %>
           </div>
 
           <div class="video-description-text" id="desc-text">
             <%= @video.description %>
           </div>
-          <span class="more-btn" id="more-btn">...еще</span>
+          <span class="more-btn" id="more-btn"><%= t('watch_page.more_button') %></span>
         </div>
       <% end %>
 
