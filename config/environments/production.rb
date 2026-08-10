@@ -92,4 +92,7 @@ Rails.application.configure do
 
   # Передаем API ключ YouTube в конфигурацию приложения
   config.youtube_api_key = ENV["YOUTUBE_API_KEY"]
+
+  # Отключаем встроенный HTTP-пароль гема, так как мы используем свой замок constraints
+  config.mission_control.jobs.http_basic_auth_enabled = false
 end
