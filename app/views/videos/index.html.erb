@@ -34,14 +34,15 @@
       <div style="display: flex; gap: 20px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin; -webkit-overflow-scrolling: touch;">
         
           <% @history_videos.each do |video| %>
-          <div class="history-card-item" style="flex: 0 0 240px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 8px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+          <!-- ИСПРАВЛЕНО: Убрали overflow: hidden и border-radius отсюда, чтобы не было паразитного общего среза! -->
+          <div class="history-card-item" style="flex: 0 0 240px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
             
             <!-- ССЫЛКА С ПЛАШКОЙ ВРЕМЕНИ И ТВОИМ ЛОКАЛЬНЫМ ПРОГРЕССОМ СТРОГО ВНУТРИ ЦИКЛА -->
-            <a href="<%= watch_video_path(video) %>" title="<%= video.title %>" style="position: relative; display: block; overflow: hidden; border-radius: 12px;">
+            <!-- ИСПРАВЛЕНО: Скругляем ТОЛЬКО ВЕРХНИЕ углы (12px 12px 0 0) -->
+            <a href="<%= watch_video_path(video) %>" title="<%= video.title %>" style="position: relative; display: block; overflow: hidden; border-radius: 12px 12px 0 0; box-shadow: 0 4px 8px rgba(0,0,0,0.02);">
               <% if video.thumbnail_url.present? %>
                 <img src="<%= video.thumbnail_url %>" alt="" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block;">
               <% else %>
-                <!-- ПЕРЕВЕДЕНО: Избежали дублирования текста и задействовали глобальный ключ -->
                 <div style="width: 100%; aspect-ratio: 16/9; background: #e0e0e0; display: flex; align-items: center; justify-content: center; color: #888; font-size: 0.8rem;">
                   <%= t('video_grid.no_preview') %>
                 </div>
@@ -58,7 +59,8 @@
               <div data-local-progress="<%= video.youtube_video_id %>" style="width: 0%; height: 4px; background: #ff0000; position: relative; margin-top: -4px; z-index: 10; display: block; transition: width 0.3s;"></div>
             </a>
 
-            <div style="padding: 10px 8px 8px 8px;">
+            <!-- ИСПРАВЛЕНО: Скругляем ТОЛЬКО НИЖНИЕ углы (0 0 12px 12px) и добавляем легкую рамку-тень снизу для каноничности -->
+            <div style="padding: 10px 8px 8px 8px; background: #ffffff; border-radius: 0 0 12px 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.04); border-top: none;">
               <h3 style="margin: 0 0 6px 0; font-size: 0.85rem; line-height: 1.3; font-weight: bold; max-height: 2.6rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
                 <a href="<%= watch_video_path(video) %>" title="<%= video.title %>" style="text-decoration: none; color: #0f0f0f;"><%= video.title %></a>
               </h3>
