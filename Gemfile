@@ -67,3 +67,5 @@ gem "csv"
 gem "pagy", "~> 43.6"
 
 gem "rexml", "~> 3.4"
+
+gem "mission_control-jobs"
