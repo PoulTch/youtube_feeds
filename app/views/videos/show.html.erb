@@ -84,11 +84,14 @@
   <!-- ГЛАВНЫЙ МАКЕТ СТРАНИЦЫ -->
   <div class="video-main-layout-box">
     
-    <!-- СНОВА В ИГРЕ СЛЕВА: ПЛЕЕР -->
+  <!-- ГЛАВНЫЙ МАКЕТ СТРАНИЦЫ -->
+  <div class="video-main-layout-box">
+    
+    <!-- СНОВА В ИГРЕ СЛЕВА: ПЛЕЕР С АВТОМАТИЧЕСКИМ СТАРТОМ С МЕСТА ОСТАНОВКИ -->
     <div class="video-player-wrapper">
       <iframe 
         id="youtube-player"
-        src="https://www.youtube.com/embed/<%= @video.youtube_video_id %>?autoplay=1&rel=0&enablejsapi=1&playsinline=1" 
+        src="https://www.youtube.com/embed/<%= @video.youtube_video_id %>?autoplay=1&rel=0&enablejsapi=1&playsinline=1&start=<%= @video.watched_seconds.to_i %>" 
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
         allowfullscreen>
       </iframe>
@@ -141,15 +144,16 @@
 
   <!-- ОБЪЕДИНЕННЫЙ ИНТЕЛЛЕКТУАЛЬНЫЙ СКРИПТ: Время просмотра, автоповорот и описание -->
   <script>
-    // 1. УПРАВЛЕНИЕ ВРЕМЕНЕМ ПРОСМОТРА И ОРИДЖИНОМ ПЛЕЕРА
+    // 1. УПРАВЛЕНИЕ ВРЕМЕНЕМ ПРОСМОТРА И ОРИДЖИНОМ ПЛЕЕРА (ТЕПЕРЬ С ЖЕЛЕЗОБЕТОННЫМ СИНХРОНОМ VPS)
     (function() {
       const videoId = "<%= @video.youtube_video_id %>";
-      let savedTime = parseFloat(localStorage.getItem(videoId)) || 0;
+      
+      // ИСПРАВЛЕНО: Вместо localStorage берём секунды напрямую из базы данных PostgreSQL на сервере!
+      let savedTime = parseFloat("<%= @video.watched_seconds.to_i %>") || 0;
       const durationSeconds = parseInt("<%= @video.duration_seconds || 0 %>", 10);
       
-      if (durationSeconds > 0 && savedTime >= durationSeconds) {
+      if (durationSeconds > 0 && savedTime >= (durationSeconds - 15)) {
         savedTime = 0;
-        localStorage.setItem(videoId, 0);
       }
 
       const iframe = document.getElementById("youtube-player");
