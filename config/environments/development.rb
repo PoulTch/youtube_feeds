@@ -76,4 +76,7 @@ Rails.application.configure do
 
   # РЕАКТИВНЫЙ ЛОГИН: Облегчаем хеширование паролей BCrypt для моментального входа в WSL
   ActiveSupport.on_load(:bcrypt_password) { BCrypt::Engine.cost = BCrypt::Engine::MIN_COST }
+
+  # Отключаем обязательный пароль для админки роботов на локальной машине
+  config.mission_control.jobs.http_basic_auth_enabled = false
 end
