@@ -86,26 +86,51 @@
 
 </header>
 
-<!-- СТИЛЬНЫЙ ВЕРХНИЙ ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК С КНОПКОЙ ОТПИСКИ СПРАВА (ПОЛНАЯ МОБИЛЬНАЯ АДАПТАЦИЯ) -->
-<div class="channel-navigation-bar" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e8e8e8; padding-bottom: 12px; margin-bottom: 25px; flex-wrap: wrap; gap: 16px;">
+<!-- СТИЛЬНЫЙ ВЕРХНИЙ ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК С КНОПКОЙ ОТПИСКИ СПРАВА (100% ГЕОМЕТРИЧЕСКИЙ СИНХРОН С ГЛАВНОЙ) -->
+<div class="channel-navigation-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 16px; width: 100%;">
   
-  <!-- Вкладки (Видео, Shorts, Трасляции и Плейлисты) — теперь адаптивно скроллятся на мобилках -->
-  <div class="channel-tabs-list" style="display: flex; gap: 20px; overflow-x: auto; white-space: nowrap; max-width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 4px;">
-    <a href="<%= channel_page_path(@channel, tab: 'video') %>" style="text-decoration: none; font-size: 1.1rem; font-weight: bold; color: <%= @current_tab == 'video' ? '#0f0f0f' : '#606060' %>; border-bottom: <%= @current_tab == 'video' ? '3px solid #0f0f0f' : '3px solid transparent' %>; padding-bottom: 8px; transition: color 0.2s;">
+  <!-- Вкладки (Видео, Shorts, Трансляции и Плейлисты) — теперь оригинальные овальные капсулы-чипсы -->
+  <div class="channel-tabs-list" style="display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; max-width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 4px 0;">
+    
+    <a href="<%= channel_page_path(@channel, tab: 'video') %>" 
+       style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
+              background: <%= @current_tab == 'video' ? '#0f0f0f' : '#f2f2f2' %>; 
+              color: <%= @current_tab == 'video' ? '#ffffff' : '#0f0f0f' %>;"
+       onmouseover="if('<%= @current_tab %>' !== 'video') this.style.background='#e6e6e6'"
+       onmouseout="if('<%= @current_tab %>' !== 'video') this.style.background='#f2f2f2'">
       <%= t('tabs.video') %>
     </a>
-    <a href="<%= channel_page_path(@channel, tab: 'shorts') %>" style="text-decoration: none; font-size: 1.1rem; font-weight: bold; color: <%= @current_tab == 'shorts' ? '#0f0f0f' : '#606060' %>; border-bottom: <%= @current_tab == 'shorts' ? '3px solid #0f0f0f' : '3px solid transparent' %>; padding-bottom: 8px; transition: color 0.2s;">
+
+    <a href="<%= channel_page_path(@channel, tab: 'shorts') %>" 
+       style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
+              background: <%= @current_tab == 'shorts' ? '#0f0f0f' : '#f2f2f2' %>; 
+              color: <%= @current_tab == 'shorts' ? '#ffffff' : '#0f0f0f' %>;"
+       onmouseover="if('<%= @current_tab %>' !== 'shorts') this.style.background='#e6e6e6'"
+       onmouseout="if('<%= @current_tab %>' !== 'shorts') this.style.background='#f2f2f2'">
       <%= t('tabs.shorts') %>
     </a>
-    <a href="<%= channel_page_path(@channel, tab: 'stream') %>" style="text-decoration: none; font-size: 1.1rem; font-weight: bold; color: <%= @current_tab == 'stream' ? '#0f0f0f' : '#606060' %>; border-bottom: <%= @current_tab == 'stream' ? '3px solid #0f0f0f' : '3px solid transparent' %>; padding-bottom: 8px; transition: color 0.2s;">
+
+    <a href="<%= channel_page_path(@channel, tab: 'stream') %>" 
+       style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
+              background: <%= @current_tab == 'stream' ? '#0f0f0f' : '#f2f2f2' %>; 
+              color: <%= @current_tab == 'stream' ? '#ffffff' : '#0f0f0f' %>;"
+       onmouseover="if('<%= @current_tab %>' !== 'stream') this.style.background='#e6e6e6'"
+       onmouseout="if('<%= @current_tab %>' !== 'stream') this.style.background='#f2f2f2'">
       <%= t('tabs.stream') %>
     </a>
-    <a href="<%= channel_page_path(@channel, tab: 'playlists') %>" style="text-decoration: none; font-size: 1.1rem; font-weight: bold; color: <%= @current_tab == 'playlists' ? '#0f0f0f' : '#606060' %>; border-bottom: <%= @current_tab == 'playlists' ? '3px solid #0f0f0f' : '3px solid transparent' %>; padding-bottom: 8px; transition: color 0.2s;">
+
+    <a href="<%= channel_page_path(@channel, tab: 'playlists') %>" 
+       style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
+              background: <%= @current_tab == 'playlists' ? '#0f0f0f' : '#f2f2f2' %>; 
+              color: <%= @current_tab == 'playlists' ? '#ffffff' : '#0f0f0f' %>;"
+       onmouseover="if('<%= @current_tab %>' !== 'playlists') this.style.background='#e6e6e6'"
+       onmouseout="if('<%= @current_tab %>' !== 'playlists') this.style.background='#f2f2f2'">
       <%= t('tabs.playlists') %>
     </a>
+
   </div>
 
-  <!-- Кнопка отписки теперь мягко переносится вниз на узких экранах, не ломая верстку -->
+  <!-- Кнопка отписки (её border-radius тоже делаем 20px в тон кнопкам управления архивом сверху!) -->
   <div class="channel-actions-box" style="flex-shrink: 0;">
     <%= button_to delete_channel_path(@channel), 
                   method: :delete, 
@@ -113,9 +138,10 @@
                   data: { turbo: false },
                   form: { onsubmit: "return confirm('#{t('channel_page.unsubscribe_confirm', name: @channel.title)}');" },
                   class: "channel-unsubscribe-btn",
-                  onmouseover: "this.style.background='#cc0000'; this.style.color='#ffffff'",
-                  onmouseout: "this.style.background='#f2f2f2'; this.style.color='#0f0f0f'" do %>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
+                  style: "background: #f2f2f2; color: #0f0f0f; border: 1px solid #ccc; padding: 8px 18px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; cursor: pointer; transition: all 0.2s;",
+                  onmouseover: "this.style.background='#cc0000'; this.style.color='#ffffff'; this.style.borderColor='#cc0000'",
+                  onmouseout: "this.style.background='#f2f2f2'; this.style.color='#0f0f0f'; this.style.borderColor='#ccc'" do %>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" style="width: 12px; height: 12px; display: inline-block; vertical-align: middle; margin-right: 4px; margin-top: -2px;"><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
       <%= t('channel_page.unsubscribe') %>
     <% end %>
   </div>
