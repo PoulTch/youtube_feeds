@@ -79,8 +79,8 @@
     </div>
   <% end %>
 
-  <!-- ================= БЛОК: ОБЩАЯ ЛЕНТА НОВИНОК ================= -->
-  <div class="tabs-container" style="display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 1px solid #e8e8e8; padding-bottom: 12px;">
+  <!-- ================= БЛОК: ОБЩАЯ ЛЕНТА НОВИНОК (ТЕПЕРЬ С ЗАЩИТОЙ ОТ ПЕРЕНОСА СЛОВ НА МОБИЛКАХ) ================= -->
+  <div class="tabs-container" style="display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 1px solid #e8e8e8; padding-bottom: 12px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch;">
     <a href="<%= root_path(tab: 'video') %>" style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s; background: <%= @current_tab == 'video' ? '#0f0f0f' : '#f2f2f2' %>; color: <%= @current_tab == 'video' ? '#ffffff' : '#0f0f0f' %>;"><%= t('tabs.video') %></a>
     <a href="<%= root_path(tab: 'shorts') %>" style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s; background: <%= @current_tab == 'shorts' ? '#0f0f0f' : '#f2f2f2' %>; color: <%= @current_tab == 'shorts' ? '#ffffff' : '#0f0f0f' %>;"><%= t('tabs.shorts') %></a>
     <a href="<%= root_path(tab: 'stream') %>" style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s; background: <%= @current_tab == 'stream' ? '#0f0f0f' : '#f2f2f2' %>; color: <%= @current_tab == 'stream' ? '#ffffff' : '#0f0f0f' %>;"><%= t('tabs.stream') %></a>
