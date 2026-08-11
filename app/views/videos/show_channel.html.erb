@@ -86,51 +86,67 @@
 
 </header>
 
-<!-- СТИЛЬНЫЙ ВЕРХНИЙ ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК С КНОПКОЙ ОТПИСКИ СПРАВА (100% ГЕОМЕТРИЧЕСКИЙ СИНХРОН С ГЛАВНОЙ) -->
+<!-- СТИЛЬНЫЙ ВЕРХНИЙ ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК С КНОПКОЙ ОТПИСКИ И МОБИЛЬНЫМ НАМЁКОМ НА СКРОЛЛ -->
 <div class="channel-navigation-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 16px; width: 100%;">
   
-  <!-- Вкладки (Видео, Shorts, Трансляции и Плейлисты) — теперь оригинальные овальные капсулы-чипсы -->
-  <div class="channel-tabs-list" style="display: flex; gap: 10px; overflow-x: auto; white-space: nowrap; max-width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 4px 0;">
+  <!-- Обертка списка вкладок с относительным позиционированием для удержания градиента -->
+  <div style="position: relative; flex-grow: 1; max-width: 100%; display: flex; align-items: center;">
     
-    <a href="<%= channel_page_path(@channel, tab: 'video') %>" 
-       style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
-              background: <%= @current_tab == 'video' ? '#0f0f0f' : '#f2f2f2' %>; 
-              color: <%= @current_tab == 'video' ? '#ffffff' : '#0f0f0f' %>;"
-       onmouseover="if('<%= @current_tab %>' !== 'video') this.style.background='#e6e6e6'"
-       onmouseout="if('<%= @current_tab %>' !== 'video') this.style.background='#f2f2f2'">
-      <%= t('tabs.video') %>
-    </a>
+    <!-- Вкладки (Оптимизировали gap для эффекта торчания букв + скрыли нативный скроллбар) -->
+    <div class="channel-tabs-list" style="display: flex; gap: 8px; overflow-x: auto; white-space: nowrap; width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 4px 40px 4px 0; box-sizing: border-box;">
+      
+      <a href="<%= channel_page_path(@channel, tab: 'video') %>" 
+         style="text-decoration: none; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
+                background: <%= @current_tab == 'video' ? '#0f0f0f' : '#f2f2f2' %>; 
+                color: <%= @current_tab == 'video' ? '#ffffff' : '#0f0f0f' %>;"
+         onmouseover="if('<%= @current_tab %>' !== 'video') this.style.background='#e6e6e6'"
+         onmouseout="if('<%= @current_tab %>' !== 'video') this.style.background='#f2f2f2'">
+        <%= t('tabs.video') %>
+      </a>
 
-    <a href="<%= channel_page_path(@channel, tab: 'shorts') %>" 
-       style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
-              background: <%= @current_tab == 'shorts' ? '#0f0f0f' : '#f2f2f2' %>; 
-              color: <%= @current_tab == 'shorts' ? '#ffffff' : '#0f0f0f' %>;"
-       onmouseover="if('<%= @current_tab %>' !== 'shorts') this.style.background='#e6e6e6'"
-       onmouseout="if('<%= @current_tab %>' !== 'shorts') this.style.background='#f2f2f2'">
-      <%= t('tabs.shorts') %>
-    </a>
+      <a href="<%= channel_page_path(@channel, tab: 'shorts') %>" 
+         style="text-decoration: none; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
+                background: <%= @current_tab == 'shorts' ? '#0f0f0f' : '#f2f2f2' %>; 
+                color: <%= @current_tab == 'shorts' ? '#ffffff' : '#0f0f0f' %>;"
+         onmouseover="if('<%= @current_tab %>' !== 'shorts') this.style.background='#e6e6e6'"
+         onmouseout="if('<%= @current_tab %>' !== 'shorts') this.style.background='#f2f2f2'">
+        <%= t('tabs.shorts') %>
+      </a>
 
-    <a href="<%= channel_page_path(@channel, tab: 'stream') %>" 
-       style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
-              background: <%= @current_tab == 'stream' ? '#0f0f0f' : '#f2f2f2' %>; 
-              color: <%= @current_tab == 'stream' ? '#ffffff' : '#0f0f0f' %>;"
-       onmouseover="if('<%= @current_tab %>' !== 'stream') this.style.background='#e6e6e6'"
-       onmouseout="if('<%= @current_tab %>' !== 'stream') this.style.background='#f2f2f2'">
-      <%= t('tabs.stream') %>
-    </a>
+      <a href="<%= channel_page_path(@channel, tab: 'stream') %>" 
+         style="text-decoration: none; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
+                background: <%= @current_tab == 'stream' ? '#0f0f0f' : '#f2f2f2' %>; 
+                color: <%= @current_tab == 'stream' ? '#ffffff' : '#0f0f0f' %>;"
+         onmouseover="if('<%= @current_tab %>' !== 'stream') this.style.background='#e6e6e6'"
+         onmouseout="if('<%= @current_tab %>' !== 'stream') this.style.background='#f2f2f2'">
+        <%= t('tabs.stream') %>
+      </a>
 
-    <a href="<%= channel_page_path(@channel, tab: 'playlists') %>" 
-       style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
-              background: <%= @current_tab == 'playlists' ? '#0f0f0f' : '#f2f2f2' %>; 
-              color: <%= @current_tab == 'playlists' ? '#ffffff' : '#0f0f0f' %>;"
-       onmouseover="if('<%= @current_tab %>' !== 'playlists') this.style.background='#e6e6e6'"
-       onmouseout="if('<%= @current_tab %>' !== 'playlists') this.style.background='#f2f2f2'">
-      <%= t('tabs.playlists') %>
-    </a>
+      <a href="<%= channel_page_path(@channel, tab: 'playlists') %>" 
+         style="text-decoration: none; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s;
+                background: <%= @current_tab == 'playlists' ? '#0f0f0f' : '#f2f2f2' %>; 
+                color: <%= @current_tab == 'playlists' ? '#ffffff' : '#0f0f0f' %>;"
+         onmouseover="if('<%= @current_tab %>' !== 'playlists') this.style.background='#e6e6e6'"
+         onmouseout="if('<%= @current_tab %>' !== 'playlists') this.style.background='#f2f2f2'">
+        <%= t('tabs.playlists') %>
+      </a>
 
+    </div>
+
+    <!-- МЯГКИЙ ПОЛУПРОЗРАЧНЫЙ ГРАДИЕНТ СПРАВА (УКАЗЫВАЕТ НА ПРОДОЛЖЕНИЕ СПИСКА) -->
+    <!-- pointer-events: none позволяет кликать СКВОЗЬ него, если кнопка оказалась под ним! -->
+    <!-- МЯГКИЙ ПОЛУПРОЗРАЧНЫЙ ГРАДИЕНТ (ДЛЯ МОБИЛОК ВКЛЮЧЕН, ДЛЯ ПК — ВЫКЛЮЧЕН) -->
+    <style>
+      @media (min-width: 1024px) {
+        .mobile-gradient-hint { display: none !important; }
+        .channel-tabs-list { padding-right: 0 !important; } /* На ПК убираем лишний отступ справа */
+      }
+    </style>
+    
+    <div class="mobile-gradient-hint" style="position: absolute; top: 0; right: 0; bottom: 0; width: 40px; background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,1) 100%); pointer-events: none; z-index: 10;"></div>
   </div>
 
-  <!-- Кнопка отписки (её border-radius тоже делаем 20px в тон кнопкам управления архивом сверху!) -->
+  <!-- Кнопка отписки -->
   <div class="channel-actions-box" style="flex-shrink: 0;">
     <%= button_to delete_channel_path(@channel), 
                   method: :delete, 
