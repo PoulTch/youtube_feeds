@@ -79,11 +79,36 @@
     </div>
   <% end %>
 
-  <!-- ================= БЛОК: ОБЩАЯ ЛЕНТА НОВИНОК (ТЕПЕРЬ С ЗАЩИТОЙ ОТ ПЕРЕНОСА СЛОВ НА МОБИЛКАХ) ================= -->
+  <!-- ================= БЛОК: ОБЩАЯ ЛЕНТА НОВИНОК (ТЕПЕРЬ С АДАПТИВНОСТЬЮ И ПОДСВЕТКОЙ ПРИ НАВЕДЕНИИ) ================= -->
   <div class="tabs-container" style="display: flex; gap: 10px; margin-bottom: 25px; border-bottom: 1px solid #e8e8e8; padding-bottom: 12px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch;">
-    <a href="<%= root_path(tab: 'video') %>" style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s; background: <%= @current_tab == 'video' ? '#0f0f0f' : '#f2f2f2' %>; color: <%= @current_tab == 'video' ? '#ffffff' : '#0f0f0f' %>;"><%= t('tabs.video') %></a>
-    <a href="<%= root_path(tab: 'shorts') %>" style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s; background: <%= @current_tab == 'shorts' ? '#0f0f0f' : '#f2f2f2' %>; color: <%= @current_tab == 'shorts' ? '#ffffff' : '#0f0f0f' %>;"><%= t('tabs.shorts') %></a>
-    <a href="<%= root_path(tab: 'stream') %>" style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s; background: <%= @current_tab == 'stream' ? '#0f0f0f' : '#f2f2f2' %>; color: <%= @current_tab == 'stream' ? '#ffffff' : '#0f0f0f' %>;"><%= t('tabs.stream') %></a>
+    
+    <a href="<%= root_path(tab: 'video') %>" 
+       style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s; 
+              background: <%= @current_tab == 'video' ? '#0f0f0f' : '#f2f2f2' %>; 
+              color: <%= @current_tab == 'video' ? '#ffffff' : '#0f0f0f' %>;"
+       onmouseover="if('<%= @current_tab %>' !== 'video') this.style.background='#e6e6e6'"
+       onmouseout="if('<%= @current_tab %>' !== 'video') this.style.background='#f2f2f2'">
+      <%= t('tabs.video') %>
+    </a>
+
+    <a href="<%= root_path(tab: 'shorts') %>" 
+       style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s; 
+              background: <%= @current_tab == 'shorts' ? '#0f0f0f' : '#f2f2f2' %>; 
+              color: <%= @current_tab == 'shorts' ? '#ffffff' : '#0f0f0f' %>;"
+       onmouseover="if('<%= @current_tab %>' !== 'shorts') this.style.background='#e6e6e6'"
+       onmouseout="if('<%= @current_tab %>' !== 'shorts') this.style.background='#f2f2f2'">
+      <%= t('tabs.shorts') %>
+    </a>
+
+    <a href="<%= root_path(tab: 'stream') %>" 
+       style="text-decoration: none; padding: 8px 18px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; transition: all 0.2s; 
+              background: <%= @current_tab == 'stream' ? '#0f0f0f' : '#f2f2f2' %>; 
+              color: <%= @current_tab == 'stream' ? '#ffffff' : '#0f0f0f' %>;"
+       onmouseover="if('<%= @current_tab %>' !== 'stream') this.style.background='#e6e6e6'"
+       onmouseout="if('<%= @current_tab %>' !== 'stream') this.style.background='#f2f2f2'">
+      <%= t('tabs.stream') %>
+    </a>
+
   </div>
 
   <!-- ДОБАВИЛИ id="main-video-grid" ДЛЯ УМНОГО АВТООБНОВЛЕНИЯ (ЛОКАЛИЗОВАННЫЙ) -->
