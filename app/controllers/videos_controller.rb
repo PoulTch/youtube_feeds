@@ -472,6 +472,10 @@ class VideosController < ApplicationController
       end
     end
 
+    # ================= ЖЕЛЕЗНЫЙ МАРКЕР УСПЕШНОГО СКАЧИВАНИЯ АРХИВА =================
+    # Циклы и обогащение API прошли без сбоев — запечатываем статус канала в базе данных PostgreSQL!
+    channel.update!(archive_fetched: true)
+
     Rails.cache.delete([ current_user, "sidebar_channels" ])
     # ИСПРАВЛЕНО: Уведомление об успешном скачивании архива с динамическим именем автора
     flash[:notice] = t('flash.archive_success')

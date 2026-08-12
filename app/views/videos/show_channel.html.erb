@@ -96,9 +96,9 @@
       <%= t('channel_page.refresh_metadata') %>
     <% end %>
 
-    <!-- 2. КНОПКА ЗАПУСКА АРХИВА (УМНАЯ ГИБРИДНАЯ КАРТА ЗАГРУЗКИ) -->
-    <% if @channel.videos.count > 40 %>
-      <!-- If the deep archive is already on the server, display the compact gray update button -->
+    <!-- 2. КНОПКА ЗАПУСКА АРХИВА (УМНАЯ ГИБРИДНАЯ КАРТА ЗАГРУЗКИ ПО ФЛАГУ АРХИВАЦИИ) -->
+    <% if @channel.archive_fetched? %>
+      <!-- Если полный архив канала уже полностью на сервере, выводим серую кнопку перепроверки -->
       <%= button_to fetch_channel_archive_path(@channel), 
                     method: :post, 
                     local: true,
@@ -109,10 +109,9 @@
                     onmouseout: "this.style.background='#f2f2f2'; this.style.transform='scale(1)'",
                     onmousedown: "this.style.transform='scale(0.98)'" do %>
         <%= t('channel_page.recheck_archive') %>
-      ```
       <% end %>
     <% else %>
-      <!-- If the channel is fresh and only has 15 basic RSS feeds, display the black rocket action button -->
+      <!-- Если канал новый и архив ещё не докачан до самого первого видео, горит чёрная ракета -->
       <%= button_to fetch_channel_archive_path(@channel), 
                     method: :post, 
                     local: true,

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_08_07_184323) do
+ActiveRecord::Schema[8.0].define(version: 2026_08_12_064859) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -23,6 +23,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_07_184323) do
     t.string "avatar_url"
     t.string "banner_url"
     t.integer "subscriber_count"
+    t.boolean "archive_fetched", default: false, null: false
   end
 
   create_table "playlists", force: :cascade do |t|
