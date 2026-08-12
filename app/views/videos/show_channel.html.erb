@@ -38,8 +38,51 @@
     </div>
   </div>
 
-  <!-- Панель управления в шапке канала (ПОЛНАЯ АДАПТАЦИЯ И СИНХРОН КНОПОК) -->
-  <div style="display: flex; gap: 12px; align-items: center; margin-top: 20px; flex-wrap: wrap;">
+  <!-- АДАПТИВНЫЕ СТИЛИ ДЛЯ ИДЕАЛЬНОЙ ГЕОМЕТРИИ КНОПОК НА МОБИЛКАХ -->
+  <style>
+    @media (max-width: 767px) {
+      /* Растягиваем родительский контейнер и формы в нём */
+      .channel-actions-container {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        width: 100% !important;
+        gap: 8px !important; /* Чуть уменьшаем зазор на мобилках */
+      }
+      .channel-actions-container form,
+      .channel-actions-container button {
+        width: 100% !important;
+        display: flex !important; /* Превращаем инлайн-флекс в полноценный блок */
+        justify-content: center !important; /* Центрируем текст внутри широкой кнопки */
+        box-sizing: border-box;
+      }
+      /* Выравниваем высоту кнопок, чтобы они смотрелись монолитно */
+      .channel-actions-container button {
+        padding: 12px 20px !important;
+      }
+      
+      /* Мгновенно подтягиваем под этот стандарт кнопку отписки из навигационной панели ниже! */
+      .channel-navigation-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+      }
+      .channel-actions-box,
+      .channel-actions-box form,
+      .channel-unsubscribe-btn {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+        box-sizing: border-box;
+      }
+      .channel-unsubscribe-btn {
+        padding: 12px 20px !important;
+        border-radius: 24px !important; /* Делаем скругление 24px в тон верхним кнопкам! */
+      }
+    }
+  </style>
+
+  <!-- Панель управления в шапке канала (ДОБАВИЛИ КЛАСС channel-actions-container ДЛЯ АДАПТАЦИИ) -->
+  <div class="channel-actions-container" style="display: flex; gap: 12px; align-items: center; margin-top: 20px; flex-wrap: wrap;">
     
     <!-- КНОПКА ОБНОВЛЕНИЯ МЕТАДАННЫХ И СТАТИСТИКИ (ТЕПЕРЬ С СОХРАНЕНИЕМ ВКЛАДКИ) -->
     <%= button_to refresh_metadata_channel_path(@channel, tab: @current_tab),
@@ -66,6 +109,7 @@
                     onmouseout: "this.style.background='#f2f2f2'; this.style.transform='scale(1)'",
                     onmousedown: "this.style.transform='scale(0.98)'" do %>
         <%= t('channel_page.recheck_archive') %>
+      ```
       <% end %>
     <% else %>
       <!-- If the channel is fresh and only has 15 basic RSS feeds, display the black rocket action button -->
@@ -85,6 +129,7 @@
   </div>
 
 </header>
+
 
 <!-- СТИЛЬНЫЙ ВЕРХНИЙ ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК С ЭФФЕКТОМ ТОРЧАЩЕГО СЛОВА НА МОБИЛКАХ -->
 <div class="channel-navigation-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 16px; width: 100%;">
