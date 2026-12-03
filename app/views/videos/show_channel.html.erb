@@ -343,7 +343,7 @@
               <% end %>
 
               <!-- Монолитная красная полоса прогресса под JS-трекер -->
-              <div data-local-progress="<%= video.youtube_video_id %>" style="width: 0%; height: 4px; background: #ff0000; position: relative; margin-top: -4px; z-index: 10; display: block; transition: width 0.3s;"></div>
+              <%= video_progress_bar(video) %>
 
               <!-- МОБИЛЬНОЕ НАЛОЖЕНИЕ ДЛЯ ШОРТСОВ КАНАЛА -->
               <% if @current_tab == 'shorts' %>

@@ -56,7 +56,7 @@
               <% end %>
 
               <!-- ТВОЙ КЛАССИЧЕСКИЙ ПРОГРЕСС-БАР ИЗ LOCALSTORAGE -->
-              <div data-local-progress="<%= video.youtube_video_id %>" style="width: 0%; height: 4px; background: #ff0000; position: relative; margin-top: -4px; z-index: 10; display: block; transition: width 0.3s;"></div>
+              <%= video_progress_bar(video) %>
             </a>
 
             <!-- ИСПРАВЛЕНО: Скругляем ТОЛЬКО НИЖНИЕ углы (0 0 12px 12px) и добавляем легкую рамку-тень снизу для каноничности -->
@@ -148,7 +148,7 @@
           <% end %>
         </a>
 
-        <div data-local-progress="<%= video.youtube_video_id %>" style="width: 0%; height: 4px; background: #ff0000; position: relative; margin-top: -4px; z-index: 10; display: block; transition: width 0.3s;"></div>
+        <%= video_progress_bar(video) %>
 
         <!-- ДЕСКТОПНЫЙ БЛОК ИНФЫ (С ПОЛНОЙ ИНТЕРНАЦИОНАЛИЗАЦИЕЙ КАРТОЧКИ) -->
         <div class="<%= @current_tab == 'shorts' ? 'shorts-desktop-info' : '' %>" style="padding: 12px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; z-index: 5;">
