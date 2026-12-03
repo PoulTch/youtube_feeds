@@ -10,7 +10,7 @@ class FetchChannelVideosJob < ApplicationJob
 
     # 2. АВТОПИЛОТ РЕАЛЬНЫХ ДАТ И ВРЕМЕНИ ЧЕРЕЗ GOOGLE API v3
     api_key = Rails.application.config.youtube_api_key
-    
+
     # === УМНЫЙ АВТОПИЛОТ С ОПТИМИЗАЦИЕЙ КВОТ GOOGLE ===
     blank_videos = channel.videos.where(duration_seconds: nil).or(channel.videos.where(views_count: nil))
     hot_news = channel.videos.where("published_at > ?", 3.days.ago).where("updated_at < ?", 3.hours.ago)

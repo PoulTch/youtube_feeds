@@ -18,7 +18,7 @@ Rails.application.routes.draw do
   post "channels/:id/fetch_archive" => "videos#fetch_channel_archive", as: :fetch_channel_archive
 
   # Маршрут для обновления метаданных конкретного канала
-  post 'channels/:id/refresh_metadata', to: 'videos#refresh_metadata', as: :refresh_metadata_channel
+  post "channels/:id/refresh_metadata", to: "videos#refresh_metadata", as: :refresh_metadata_channel
 
   # Новый маршрут для просмотра конкретного видео
   get "videos/:id" => "videos#show", as: :watch_video

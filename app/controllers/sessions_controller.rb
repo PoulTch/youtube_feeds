@@ -17,10 +17,10 @@ class SessionsController < ApplicationController
     if user && user.authenticate(params[:password])
       session[:user_id] = user.id
       # ИСПРАВЛЕНО: Теперь сообщение "Добро пожаловать!" зависит от выбранного языка
-      redirect_to root_path, status: :see_other, notice: t('flash.welcome')
+      redirect_to root_path, status: :see_other, notice: t("flash.welcome")
     else
       # ИСПРАВЛЕНО: Ошибка валидации логина/пароля теперь полностью двуязычная
-      flash.now[:alert] = t('flash.invalid_credentials')
+      flash.now[:alert] = t("flash.invalid_credentials")
       render :new, layout: false
     end
   end
@@ -29,6 +29,6 @@ class SessionsController < ApplicationController
   def destroy
     session[:user_id] = nil
     # ИСПРАВЛЕНО: Уведомление о выходе адаптировано под локали RU/EN
-    redirect_to login_path, status: :see_other, notice: t('flash.logged_out')
+    redirect_to login_path, status: :see_other, notice: t("flash.logged_out")
   end
 end

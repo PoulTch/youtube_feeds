@@ -45,7 +45,7 @@ class VideosController < ApplicationController
     # БРОНЕБОЙНЫЙ ПОГРАНИЧНЫЙ КОНТРОЛЬ: Проверяем префикс UC и длину строки строго 24 символа!
     unless youtube_id.start_with?("UC") && youtube_id.length == 24
       # ИСПРАВЛЕНО: Двуязычное предупреждение о неверном формате ввода
-      flash[:alert] = t('flash.invalid_format')
+      flash[:alert] = t("flash.invalid_format")
       redirect_to root_path, data: { turbo: false } and return
     end
 
@@ -55,7 +55,7 @@ class VideosController < ApplicationController
 
       if existing_channel.present?
         # ИСПРАВЛЕНО: Умная флешка дубликата с интерполяцией имени автора
-        flash[:notice] = t('flash.channel_exists', name: existing_channel.title)
+        flash[:notice] = t("flash.channel_exists", name: existing_channel.title)
         redirect_to channel_page_path(existing_channel), data: { turbo: false } and return
       end
 
@@ -147,15 +147,15 @@ class VideosController < ApplicationController
         Rails.cache.delete([ current_user, "sidebar_channels" ])
 
         # ИСПРАВЛЕНО: Уведомление об успешном добавлении автора с динамическим именем
-        flash[:notice] = t('flash.channel_added', name: channel.title)
+        flash[:notice] = t("flash.channel_added", name: channel.title)
         redirect_to channel_page_path(channel), data: { turbo: false } and return
       else
         # ИСПРАВЛЕНО: Двуязычная флешка при сбое создания
-        flash[:alert] = t('flash.failed_to_add')
+        flash[:alert] = t("flash.failed_to_add")
       end
     else
       # ИСПРАВЛЕНО: Двуязычная флешка при пустом вводе
-      flash[:alert] = t('flash.id_cant_be_blank')
+      flash[:alert] = t("flash.id_cant_be_blank")
     end
 
     redirect_to root_path, data: { turbo: false }
@@ -167,7 +167,7 @@ class VideosController < ApplicationController
 
     if @channel.nil?
       # ИСПРАВЛЕНО: Двуязычное предупреждение, если канал удалён или не существует
-      flash[:alert] = t('flash.channel_not_found')
+      flash[:alert] = t("flash.channel_not_found")
       redirect_to root_path and return
     end
 
@@ -242,7 +242,7 @@ class VideosController < ApplicationController
     @video = Video.find_by(id: params[:id])
     if @video.nil?
       # ИСПРАВЛЕНО: Двуязычная флешка, если видео удалено
-      flash[:alert] = t('flash.video_not_found')
+      flash[:alert] = t("flash.video_not_found")
       redirect_to root_path and return
     end
   end
@@ -289,14 +289,14 @@ class VideosController < ApplicationController
         Rails.cache.delete([ current_user, "sidebar_channels" ])
 
         # ИСПРАВЛЕНО: Умная флешка успеха массового импорта CSV с подстановкой цифры
-        flash[:notice] = t('flash.import_success', count: imported_count)
+        flash[:notice] = t("flash.import_success", count: imported_count)
       rescue => e
         # ИСПРАВЛЕНО: Флешка системной ошибки парсинга файла
-        flash[:alert] = t('flash.import_error', message: e.message)
+        flash[:alert] = t("flash.import_error", message: e.message)
       end
     else
       # ИСПРАВЛЕНО: Флешка, если форму отправили без файла
-      flash[:alert] = t('flash.import_no_file')
+      flash[:alert] = t("flash.import_no_file")
     end
 
     redirect_to root_path
@@ -310,7 +310,7 @@ class VideosController < ApplicationController
     Rails.cache.delete([ current_user, "sidebar_channels" ])
 
     # ИСПРАВЛЕНО: Уведомление об успешном удалении автора с интерполяцией имени
-    flash[:notice] = t('flash.channel_deleted', name: @channel.title)
+    flash[:notice] = t("flash.channel_deleted", name: @channel.title)
     redirect_to root_path
   end
 
@@ -328,7 +328,7 @@ class VideosController < ApplicationController
     api_key = Rails.application.config.youtube_api_key
     if api_key.blank?
       # ИСПРАВЛЕНО: Двуязычное предупреждение об отсутствии ключа
-      flash[:alert] = t('flash.api_key_missing')
+      flash[:alert] = t("flash.api_key_missing")
       redirect_to channel_page_path(channel) and return
     end
 
@@ -478,7 +478,7 @@ class VideosController < ApplicationController
 
     Rails.cache.delete([ current_user, "sidebar_channels" ])
     # ИСПРАВЛЕНО: Уведомление об успешном скачивании архива с динамическим именем автора
-    flash[:notice] = t('flash.archive_success')
+    flash[:notice] = t("flash.archive_success")
     redirect_to channel_page_path(channel)
   end
 
@@ -490,7 +490,7 @@ class VideosController < ApplicationController
     FetchPlaylistVideosJob.perform_now(playlist.id)
 
     # ИСПРАВЛЕНО: Двуязычное уведомление о старте синхронизации плейлиста
-    flash[:notice] = t('flash.sync_playlist_started', name: playlist.title)
+    flash[:notice] = t("flash.sync_playlist_started", name: playlist.title)
     redirect_to playlist_page_path(playlist)
   end
 
@@ -503,9 +503,9 @@ class VideosController < ApplicationController
     playlist.videos.update_all(playlist_id: nil)
 
     Rails.cache.delete([ current_user, "sidebar_channels" ])
-    
+
     # ИСПРАВЛЕНО: Двуязычное уведомление об очистке памяти плейлиста
-    flash[:notice] = t('flash.playlist_cleared', name: playlist.title)
+    flash[:notice] = t("flash.playlist_cleared", name: playlist.title)
     redirect_to playlist_page_path(playlist)
   end
 
@@ -520,10 +520,9 @@ class VideosController < ApplicationController
     Rails.cache.delete([ current_user, "sidebar_channels" ])
 
     # ИСПРАВЛЕНО: Двуязычное уведомление о запуске фоновой задачи обновления автора
-    flash[:notice] = t('flash.metadata_refresh_started', name: @channel.title)
+    flash[:notice] = t("flash.metadata_refresh_started", name: @channel.title)
 
     # Редиректим на страницу канала с сохранением текущей вкладки (tab) и отключением Turbo
     redirect_to channel_page_path(@channel, tab: params[:tab]), data: { turbo: false }
   end
 end
-

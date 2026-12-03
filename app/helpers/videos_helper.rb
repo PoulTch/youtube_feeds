@@ -1,10 +1,10 @@
 module VideosHelper
   def video_progress_bar(video)
     db_percent = if video.duration_seconds.to_i > 0 && video.watched_seconds.to_i > 0
-                   [(video.watched_seconds.to_f / video.duration_seconds * 100).round, 100].min
-                 else
+                   [ (video.watched_seconds.to_f / video.duration_seconds * 100).round, 100 ].min
+    else
                    0
-                 end
+    end
 
     tag.div(
       "",
