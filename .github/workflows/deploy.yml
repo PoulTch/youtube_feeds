@@ -18,5 +18,6 @@ jobs:
             git pull origin main
             bundle install
             RAILS_ENV=production bundle exec rails db:migrate
+            RAILS_ENV=production bundle exec rails assets:clean
             RAILS_ENV=production bundle exec rails assets:precompile
             sudo systemctl restart rails-app rails-worker

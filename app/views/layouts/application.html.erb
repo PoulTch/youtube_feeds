@@ -89,7 +89,7 @@
           <h3><%= t('sidebar.subscriptions') %></h3>
           <% if @sidebar_channels.present? %>
             <% @sidebar_channels.first(10).each do |channel| %>
-              <a href="<%= channel_page_path(channel) %>" class="channel-link <%= 'active' if current_page?(channel_page_path(channel)) %>">
+              <a href="<%= channel_page_path(channel) %>" class="channel-link <%= "active" if request.path == channel_page_path(channel).split("?").first %>">
                 <% if channel.avatar_url.present? %>
                   <img src="<%= channel.avatar_url %>" alt="" class="avatar">
                 <% else %>
@@ -106,7 +106,7 @@
             </button>
             <div id="hidden-channels-block" class="hidden-channels">
               <% @sidebar_channels.drop(10).each do |channel| %>
-                <a href="<%= channel_page_path(channel) %>" class="channel-link <%= 'active' if current_page?(channel_page_path(channel)) %>">
+                <a href="<%= channel_page_path(channel) %>" class="channel-link <%= "active" if request.path == channel_page_path(channel).split("?").first %>">
                   <% if channel.avatar_url.present? %>
                     <img src="<%= channel.avatar_url %>" alt="" class="avatar">
                   <% else %>
