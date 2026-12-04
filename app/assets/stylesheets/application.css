@@ -247,6 +247,10 @@ body {
 .app-sidebar .channel-link:hover {
   background: #f2f2f2;
 }
+.app-sidebar .channel-link.active {
+  background: #f2f2f2;
+  font-weight: 600;
+}
 .app-sidebar .channel-link img.avatar {
   width: 24px;
   height: 24px;

@@ -62,7 +62,7 @@
     <% end %>
 
     <!-- ЛЕВАЯ ПАНЕЛЬ: САЙДБАР СИСТЕМЫ -->
-    <aside class="app-sidebar">
+    <aside id="app-sidebar" class="app-sidebar">
       <div>
         <div class="brand">
           <!-- ЧЕРНАЯ СИММЕТРИЧНАЯ ИКОНКА ДЛЯ САЙДБАРА -->
@@ -89,7 +89,7 @@
           <h3><%= t('sidebar.subscriptions') %></h3>
           <% if @sidebar_channels.present? %>
             <% @sidebar_channels.first(10).each do |channel| %>
-              <a href="<%= channel_page_path(channel) %>" class="channel-link">
+              <a href="<%= channel_page_path(channel) %>" class="channel-link <%= 'active' if current_page?(channel_page_path(channel)) %>">
                 <% if channel.avatar_url.present? %>
                   <img src="<%= channel.avatar_url %>" alt="" class="avatar">
                 <% else %>
@@ -106,7 +106,7 @@
             </button>
             <div id="hidden-channels-block" class="hidden-channels">
               <% @sidebar_channels.drop(10).each do |channel| %>
-                <a href="<%= channel_page_path(channel) %>" class="channel-link">
+                <a href="<%= channel_page_path(channel) %>" class="channel-link <%= 'active' if current_page?(channel_page_path(channel)) %>">
                   <% if channel.avatar_url.present? %>
                     <img src="<%= channel.avatar_url %>" alt="" class="avatar">
                   <% else %>
@@ -133,22 +133,69 @@
     </aside>
     <main class="app-main"><%= yield %></main>
     <script>
-      function toggleMoreChannels() {
+      function applySidebarChannelsState(isExpanded) {
         const block = document.getElementById('hidden-channels-block');
         const text = document.getElementById('channels-toggle-text');
         const icon = document.getElementById('channels-toggle-icon');
         if (!block || !text || !icon) return;
-        if (block.style.display === 'none' || block.style.display === '') {
+
+        if (isExpanded) {
           block.style.display = 'flex';
-          text.innerText = '<%= t('sidebar.show_less') %>';
+          text.innerText = '<%= j t('sidebar.show_less') %>';
           icon.innerText = '▲';
         } else {
           block.style.display = 'none';
-          text.innerText = '<%= t('sidebar.show_more') %>';
+          text.innerText = '<%= j t('sidebar.show_more') %>';
           icon.innerText = '▼';
         }
       }
+
+      function toggleMoreChannels() {
+        const block = document.getElementById('hidden-channels-block');
+        if (!block) return;
+
+        const isCurrentlyHidden = (block.style.display === 'none' || block.style.display === '');
+        localStorage.setItem('sidebar_channels_expanded', isCurrentlyHidden);
+        applySidebarChannelsState(isCurrentlyHidden);
+      }
+
+      // Находим реальный контейнер внутри сайдбара, у которого есть прокрутка
+      function getScrollableSidebar() {
+        const sidebar = document.getElementById('app-sidebar');
+        if (!sidebar) return null;
+
+        // Проверяем сам aside и все вложенные div внутри него
+        const candidates = [sidebar, ...sidebar.querySelectorAll('div')];
+        return candidates.find(el => el.scrollHeight > el.clientHeight) || sidebar;
+      }
+
+      // Запоминаем позицию прокрутки при клике на любую ссылку
+      document.addEventListener("turbo:before-visit", function() {
+        const container = getScrollableSidebar();
+        if (container) {
+          sessionStorage.setItem('sidebar_scroll_top', container.scrollTop);
+        }
+      });
+
+      // Функция синхронного восстановления состояния и скролла (до отрисовки кадра)
+      function syncSidebarStateAndScroll() {
+        const isExpanded = localStorage.getItem('sidebar_channels_expanded') === 'true';
+        applySidebarChannelsState(isExpanded);
+
+        const container = getScrollableSidebar();
+        const savedScroll = sessionStorage.getItem('sidebar_scroll_top');
+        if (container && savedScroll !== null) {
+          container.scrollTop = parseInt(savedScroll, 10);
+        }
+      }
+
+      // Срабатывает ДО того, как Turbo покажет новый экран (убирает мигание)
+      document.addEventListener("turbo:render", syncSidebarStateAndScroll);
+
+      // Срабатывает при первой загрузке и возврате назад/вперёд
       document.addEventListener("turbo:load", function() {
+        syncSidebarStateAndScroll();
+
         const messages = document.querySelectorAll('.flash-message');
         messages.forEach(function(msg) {
           setTimeout(function() {
